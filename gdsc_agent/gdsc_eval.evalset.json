@@ -1,0 +1,65 @@
+{
+    "eval_set_id": "gdsc_hub_routing_tests",
+    "eval_cases": [
+        {
+            "eval_id": "event_question_routing",
+            "conversation": [
+                {
+                    "user_content": {
+                        "parts": [{"text": "When is the next workshop?"}]
+                    },
+                    "final_response": {
+                        "parts": [{"text": "Our next event is the 'AI/ML Study Jam' on 2025-11-20T18:00:00 at Room 404, CS Building. We'll cover TensorFlow and Keras!"}]
+                    },
+                    "intermediate_data": {
+                        "tool_uses": [
+                            {
+                                "name": "EventManagerAgent",
+                                "args": {"request": "When is the next workshop?"}
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "eval_id": "club_info_routing",
+            "conversation": [
+                {
+                    "user_content": {
+                        "parts": [{"text": "How do I join the GDSC?"}]
+                    },
+                    "final_response": {
+                        "parts": [{"text": "How to join: Just show up to an event! You can also join our Discord server."}]
+                    },
+                    "intermediate_data": {
+                        "tool_uses": [
+                            {
+                                "name": "ClubInfoAgent",
+                                "args": {"request": "How do I join the GDSC?"}
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "eval_id": "tech_support_routing",
+            "conversation": [
+                {
+                    "user_content": {
+                        "parts": [{"text": "What is Flutter?"}]
+                    },
+                    "intermediate_data": {
+                        "tool_uses": [
+                            {
+                                "name": "TechSupportAgent",
+                                "args": {"request": "What is Flutter?"}
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}
