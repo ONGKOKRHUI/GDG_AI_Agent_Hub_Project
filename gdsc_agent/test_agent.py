@@ -4,19 +4,15 @@ from google.adk.sessions import InMemorySessionService
 from google.adk.memory import InMemoryMemoryService
 from google.genai import types
 
-# Import the 'app' and 'root_agent' from our agent.py file
-# Note: We import 'app' for a production-like test, but 'root_agent' would also work
-from agent import app, root_agent 
+# Import the 'app' from our agent.py file
+from agent import app 
 
-# --- CONFIGURATION (Day 3) ---
-# For this local test, we use IN-MEMORY services.
-# In production (Day 5), Agent Engine provides these for you.
+# --- CONFIGURATION (No changes) ---
 session_service = InMemorySessionService()
 memory_service = InMemoryMemoryService()
 
-# The Runner connects all the pieces
 runner = Runner(
-    app=app,  # Use the 'App' object for a full test
+    app=app,
     session_service=session_service,
     memory_service=memory_service,
 )
@@ -30,11 +26,17 @@ async def run_conversation(session_id: str, query: str):
     
     query_content = types.Content(role="user", parts=[types.Part(text=query)])
     
-    # This creates the session if it doesn't exist, or gets it if it does
     try:
         session = await session_service.create_session(
             app_name=app.name, user_id=USER_ID, session_id=session_id
         )
+        
+        # --- [THIS IS NOW REMOVED] ---
+        # We no longer need to manually initialize the state here.
+        # The agent's callback now handles defaults automatically.
+        # print("--- [System: New session created.] ---")
+        # --- [END OF CHANGE] ---
+
     except Exception:
         session = await session_service.get_session(
             app_name=app.name, user_id=USER_ID, session_id=session_id
@@ -60,25 +62,27 @@ async def main():
     session_id_1 = "session_sam"
     
     # Turn 1: Ask about the club
+    # The callback will now use the "Guest" default
     await run_conversation(
         session_id_1, 
         "Hi! What is this club about?"
     )
     
     # Turn 2: Introduce self (triggers `save_user_info` tool)
+    # This will write "Sam" to the session state
     await run_conversation(
         session_id_1, 
         "Cool! My name is Sam and I'm interested in AI and Web Development."
     )
     
-    # Turn 3: Ask a question (proves `session.state` works)
+    # Turn 3: Ask a question (proves `session.state` was updated)
+    # The callback will now find and use "Sam" from the state
     await run_conversation(
         session_id_1, 
         "Great. So, what's the next event?"
     )
     
     # --- (Day 3) Manual Memory Ingestion ---
-    # Now, let's "end" the session and save it to long-term memory
     print("\n--- [System: Saving Sam's session to long-term memory...]")
     session_to_save = await session_service.get_session(
         app_name=app.name, user_id=USER_ID, session_id=session_id_1
@@ -94,13 +98,15 @@ async def main():
     
     session_id_2 = "session_sam_returns"
     
-    # Turn 1: New session. Agent should know the user's name via `preload_memory`
+    # Turn 1: New session.
+    # The callback will set name="Guest", but will ALSO search memory,
+    # find the facts about "Sam", and add them to the prompt.
     await run_conversation(
         session_id_2, 
         "Hi, it's me again. What's the latest tech news on Flutter?"
     )
     
-    # Turn 2: Test routing to a different specialist
+    # Turn 2: Test routing
     await run_conversation(
         session_id_2, 
         "Thanks! And how do I join the club?"
