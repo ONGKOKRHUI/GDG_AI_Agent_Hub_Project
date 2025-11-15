@@ -4,7 +4,7 @@ from google.adk.agents import LlmAgent
 from google.adk.models.google_llm import Gemini
 from google.adk.tools import AgentTool, FunctionTool, google_search
 from google.adk.tools.tool_context import ToolContext
-from google.adk.tools.memory_tools import preload_memory
+from google.adk.tools import preload_memory
 from google.adk.apps.app import App, EventsCompactionConfig
 from google.adk.plugins.logging_plugin import LoggingPlugin
 from google.genai import types
